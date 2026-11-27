@@ -198,28 +198,121 @@ function mountScrollWorld(container, config) {
     window.scrollTo({ top: seg.start + (seg.end - seg.start) * 0.5, behavior: reduce ? 'auto' : 'smooth' });
   }
 
+  // [local] Prioritised background preloader. The upstream engine only fetched a clip
+  // once the scroll came within 1.6vh of it, so on a normal connection the scene was
+  // still downloading when the reader arrived and the motion "dropped out" (the still
+  // poster showed instead). Now every clip streams in the background, nearest-first
+  // (clips ahead of the reader are favoured), a few at a time, with byte progress.
+  const MAX_PARALLEL = config.parallelLoads || 2;
+  let inFlight = 0;
+  function pump() {
+    if (reduce) return;
+    const y = window.scrollY || window.pageYOffset || 0;
+    while (inFlight < MAX_PARALLEL) {
+      let best = null, bestD = Infinity;
+      for (const s of SEGMENTS) {
+        if (s.loading || !s.clip || (s.fails || 0) >= 3) continue;
+        const d = y < s.start ? s.start - y : (y > s.end ? (y - s.end) * 1.6 : 0);
+        if (d < bestD) { bestD = d; best = s; }
+      }
+      if (!best) break;
+      loadClip(best);
+    }
+  }
+  async function fetchBlob(url, s) {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error(String(r.status));
+    const total = +r.headers.get('content-length') || 0;
+    s.bytesTotal = total;
+    if (!r.body || !r.body.getReader || !total) {
+      const b = await r.blob(); s.bytesLoaded = s.bytesTotal = b.size; onLoadProgress(); return b;
+    }
+    const reader = r.body.getReader(); const chunks = []; let got = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value); got += value.length; s.bytesLoaded = got; onLoadProgress();
+    }
+    return new Blob(chunks, { type: 'video/mp4' });
+  }
+
   function loadClip(s) {
     // Under prefers-reduced-motion we never load the clips at all — the stills stay up
     // and simply cross-dissolve as you scroll. No scrubbed video motion, no decode cost.
     if (reduce || s.loading || !s.clip) return;
-    s.loading = true;
+    s.loading = true; inFlight++;
     // Serve the lighter mobile encode on phones when one was provided.
     const url = (isMobile() && s.clipM) ? s.clipM : s.clip;
-    fetch(url).then(r => r.ok ? r.blob() : Promise.reject(new Error('404')))
+    fetchBlob(url, s)
       .then(blob => {
+        inFlight--; pump();
         const v = document.createElement('video');
         v.className = 'sw-scene__video';
         v.muted = true; v.playsInline = true; v.preload = 'auto';
         v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
         v.src = URL.createObjectURL(blob);
-        v.addEventListener('loadedmetadata', () => { s.ready = true; read(); });
+        v.addEventListener('loadedmetadata', () => { s.ready = true; read(); onLoadProgress(); });
         // Reveal the video (hide the still poster) only once a real frame has
         // painted — on iOS a seeked-but-never-played muted video stays blank, so
         // hiding the still on metadata alone would flash an empty scene.
-        v.addEventListener('seeked', () => { s.el.classList.add('has-clip'); }, { once: true });
-        v.addEventListener('loadeddata', () => { try { v.pause(); } catch (e) {} if (userReady) primeVideo(v); });
+        v.addEventListener('seeked', () => { s.el.classList.add('has-clip'); s.painted = true; onLoadProgress(); }, { once: true });
+        v.addEventListener('loadeddata', () => {
+          try { v.pause(); } catch (e) {} if (userReady) primeVideo(v);
+          // nudge a first seek so the frame paints even while the scene is off-screen
+          try { v.currentTime = Math.min(0.001, v.duration || 0); } catch (e) {}
+        });
         s.el.appendChild(v); s.video = v; s.hasClip = true;
-      }).catch(() => { s.loading = false; });
+      }).catch(() => { inFlight--; s.loading = false; s.fails = (s.fails || 0) + 1; setTimeout(pump, 1500); });
+  }
+
+  // [local] loading feedback: a branded gate until the opening scenes are ready,
+  // then a small "loading scene" pill only if the reader outruns the downloads.
+  const GATE_N = reduce ? 0 : Math.min(config.gateClips || 0, NSEG);
+  let gate = null, gateBar = null, gatePct = null, gateDone = GATE_N === 0, gateT0 = performance.now();
+  if (!gateDone) {
+    gate = el('div', 'sw-gate');
+    gate.innerHTML = `<div class="sw-gate__in">${config.gateLogo ? `<img class="sw-gate__logo" src="${esc(config.gateLogo)}" alt="">` : ''}` +
+      `<p class="sw-gate__txt">${esc(config.gateText || 'Loading')}</p>` +
+      `<div class="sw-gate__bar"><span></span></div><p class="sw-gate__pct">0%</p></div>`;
+    container.appendChild(gate);
+    gateBar = gate.querySelector('.sw-gate__bar span'); gatePct = gate.querySelector('.sw-gate__pct');
+    document.documentElement.style.overflow = 'hidden';
+    setTimeout(() => finishGate(), (config.gateMaxSeconds || 30) * 1000);   // never trap the reader
+  }
+  function finishGate() {
+    if (gateDone) return; gateDone = true;
+    document.documentElement.style.overflow = '';
+    if (gate) { gate.classList.add('is-done'); setTimeout(() => gate && gate.remove(), 900); }
+  }
+  const pill = el('div', 'sw-loading'); pill.innerHTML = '<i></i><span></span>'; container.appendChild(pill);
+  const pillTxt = pill.querySelector('span');
+  let progTick = false;
+  function onLoadProgress() {
+    if (progTick) return; progTick = true;
+    requestAnimationFrame(() => {
+      progTick = false;
+      if (!gateDone) {
+        let f = 0;
+        for (let i = 0; i < GATE_N; i++) {
+          const s = SEGMENTS[i];
+          f += s.painted ? 1 : (s.bytesTotal ? 0.95 * (s.bytesLoaded || 0) / s.bytesTotal : 0);
+        }
+        f /= GATE_N;
+        gateBar.style.transform = `scaleX(${f.toFixed(3)})`;
+        gatePct.textContent = Math.round(f * 100) + '%';
+        if (SEGMENTS.slice(0, GATE_N).every(s => s.painted || !s.clip || (s.fails || 0) >= 3)) setTimeout(finishGate, 250);
+      }
+      updatePill();
+    });
+  }
+  function updatePill() {
+    const y = window.scrollY || window.pageYOffset || 0;
+    let ci = 0; for (let i = 0; i < NSEG; i++) if (y >= SEGMENTS[i].start) ci = i;
+    const s = SEGMENTS[ci];
+    const waiting = gateDone && !reduce && s && s.clip && !s.painted && (s.fails || 0) < 3;
+    pill.classList.toggle('is-on', !!waiting);
+    if (waiting) pillTxt.textContent = (config.loadingText || 'Loading scene') +
+      (s.bytesTotal ? ' ' + Math.round(100 * (s.bytesLoaded || 0) / s.bytesTotal) + '%' : '…');
   }
 
   function read() {
@@ -230,7 +323,6 @@ function mountScrollWorld(container, config) {
 
     for (let i = 0; i < NSEG; i++) {
       const s = SEGMENTS[i];
-      if (y > s.start - 1.6 * vh && y < s.end + 1.6 * vh) loadClip(s);
       const local = clamp((y - s.start) / (s.end - s.start), 0, 1);
       s.target = s.linger ? lingerEase(local, s.linger) : local;
       let outside = 0;
@@ -276,6 +368,7 @@ function mountScrollWorld(container, config) {
     scrollbarFill.style.transform = `scaleX(${clamp(y / (totalW * vh))})`;
     hint.style.opacity = clamp(1 - y / (0.5 * vh));
     if (particles) particles.style.transform = `translate3d(0, ${-y * 0.05}px, 0)`;
+    pump(); updatePill();
     ticking = false;
   }
 

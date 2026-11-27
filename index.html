@@ -151,6 +151,24 @@
     .sw-copy[data-tone] .sw-btn--ghost { color: var(--sw-ink); border-color: color-mix(in srgb, var(--sw-ink) 35%, transparent); font-weight: 700; }
     .sw-btn { min-height: 44px; display: inline-flex; align-items: center; }
 
+
+    /* loading gate + "loading scene" pill */
+    .sw-gate { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; background: #0b1021;
+      transition: opacity .8s ease, visibility .8s; }
+    .sw-gate.is-done { opacity: 0; visibility: hidden; }
+    .sw-gate__in { display: grid; justify-items: center; gap: 18px; padding: 24px; text-align: center; }
+    .sw-gate__logo { width: 168px; height: auto; }
+    .sw-gate__txt { margin: 6px 0 0; color: #a9b8d3; font: 600 .82rem/1.4 var(--sw-font-body); letter-spacing: .14em; text-transform: uppercase; }
+    .sw-gate__bar { width: min(260px, 62vw); height: 3px; border-radius: 3px; background: rgba(255,255,255,.12); overflow: hidden; }
+    .sw-gate__bar span { display: block; height: 100%; background: #c8ff3d; transform-origin: left; transform: scaleX(0); transition: transform .35s ease; }
+    .sw-gate__pct { margin: 0; color: #fff; font: 800 1.05rem/1 var(--sw-font-display); font-variant-numeric: tabular-nums; }
+    .sw-loading { position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); z-index: 60; display: flex; align-items: center; gap: 10px;
+      padding: 9px 16px; border-radius: 999px; background: rgba(6,18,40,.78); backdrop-filter: blur(8px); color: #fff;
+      font: 600 .8rem/1 var(--sw-font-body); letter-spacing: .02em; transform: translate(-50%, 10px); opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s; }
+    .sw-loading.is-on { opacity: 1; transform: translate(-50%, 0); }
+    .sw-loading i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(200,255,61,.25); border-top-color: #c8ff3d; animation: sw-spin .8s linear infinite; }
+    @keyframes sw-spin { to { transform: rotate(360deg); } }
+
     /* route rail + hint follow the scene tone */
     .sw-route__label { background: color-mix(in srgb, var(--sw-bg) 80%, transparent); color: var(--sw-ink); }
     .sw-hint { font-weight: 600; }
@@ -182,6 +200,7 @@
       brand: { name: 'GIANT', href: '#top' },
       cta: { label: 'giant-bicycles.com', href: 'https://www.giant-bicycles.com' },
       hint: 'Scroll to ride',
+      gateClips: 3, gateLogo: 'assets/logo-white.png', gateText: 'Preparing the ride', loadingText: 'Loading scene', parallelLoads: 2,
       diveScroll: 1.5,
       connScroll: 0.9,
       crossfade: 0.1,
