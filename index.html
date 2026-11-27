@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>GIANT — Company Profile 2026</title>
+  <meta name="description" content="Scroll to ride through the world of GIANT." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap" rel="stylesheet" />
+  <style>
+    /*
+      VOICE   premium sports-engineering brand, confident and quiet
+      IDEA    the GIANT company profile as one continuous camera flight between product stages
+      PICTURE full-bleed scroll-scrubbed film; each scene opens on the profile's own visual
+      COLOUR  deep navy / royal blue / pale studio grey, one sharp lime accent; chrome follows the scene
+      TYPE    Archivo extended, heavy uppercase titles (from the profile), Archivo body
+    */
+    @property --sw-bg { syntax: '<color>'; inherits: true; initial-value: #0b1021; }
+    @property --sw-ink { syntax: '<color>'; inherits: true; initial-value: #ffffff; }
+    @property --sw-ink-soft { syntax: '<color>'; inherits: true; initial-value: #a9b8d3; }
+
+    :root { color-scheme: dark light; }
+    html, body { background: #0b1021; }
+    .sw-root {
+      --sw-bg: #0b1021; --sw-ink: #ffffff; --sw-ink-soft: #a9b8d3; --sw-accent: #c8ff3d;
+      --g-lime: #c8ff3d; --g-blue: #1f4fd8; --g-navy: #0a1a3a;
+      --sw-font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+      --sw-font-body: "Archivo", "Helvetica Neue", Arial, sans-serif;
+      transition: --sw-bg .9s ease, --sw-ink .9s ease, --sw-ink-soft .9s ease;
+    }
+    .sw-root[data-tone="light"] { --sw-ink: #0a1a3a; --sw-ink-soft: #4b5b78; }
+    .sw-root[data-tone="dark"]  { --sw-ink: #ffffff; --sw-ink-soft: #a9b8d3; }
+
+    /* brand mark = the GIANT logo */
+    .sw-brand__name { display: none; }
+    .sw-brand__mark {
+      width: 124px; height: 24px; border-radius: 0; box-shadow: none;
+      background: url(assets/logo-white.png) left center / contain no-repeat;
+    }
+    .sw-root[data-tone="light"] .sw-brand__mark { background-image: url(assets/logo-blue.png); }
+
+    /* top bar */
+    .sw-topbar { padding-top: max(clamp(14px,2.4vw,26px), env(safe-area-inset-top)); }
+    .sw-nav { background: color-mix(in srgb, var(--sw-bg) 55%, transparent); border-color: color-mix(in srgb, var(--sw-ink) 14%, transparent); }
+    .sw-nav__item { font-weight: 600; font-size: .8rem; color: var(--sw-ink-soft); }
+    .sw-nav__item:hover { color: var(--sw-ink); }
+    .sw-nav__item.is-active { background: var(--sw-accent); color: #fff; }
+    .sw-root[data-tone="dark"] .sw-nav__item.is-active { color: #061228; }
+    .sw-topcta { background: var(--g-navy); color: #fff; font-weight: 700; letter-spacing: .01em; }
+    .sw-root[data-tone="dark"] .sw-topcta { background: var(--g-lime); color: #061228; }
+    @media (max-width: 1320px) { .sw-nav { display: none; } }
+
+    /* copy — the engine writes its own small translateY, so centre with flex instead of top:50% */
+    .sw-copy { width: min(42vw, 470px); }
+    @media (min-width: 861px) {
+      .sw-copy {
+        top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+        padding: clamp(76px, 11vh, 110px) 0 clamp(28px, 6vh, 64px); box-sizing: border-box;
+      }
+      .sw-copy > * { max-width: 100%; }
+      .sw-copy__extra { width: 100%; }
+    }
+    @media (min-width: 861px) and (max-height: 780px) {
+      .sw-copy__title { font-size: clamp(1.8rem, 3vw, 2.6rem); }
+      .sw-copy__body { font-size: .95rem; margin-top: 12px; }
+      .sw-copy__extra { margin-top: 14px; }
+      .g-tl li { padding-block: 3px; font-size: .84rem; }
+      .g-stat { padding: 10px 12px; }
+    }
+    .sw-copy[data-tone="dark"]  { --sw-ink: #ffffff; --sw-ink-soft: #b5c3db; }
+    .sw-copy[data-tone="light"] { --sw-ink: #0a1a3a; --sw-ink-soft: #4b5b78; }
+    .sw-copy__num { font-family: var(--sw-font-body); font-weight: 600; font-size: .78rem; letter-spacing: .08em; }
+    .sw-copy__eyebrow { display: flex; align-items: center; gap: 10px; margin-top: 16px; font-weight: 800; font-size: .78rem; letter-spacing: .14em; }
+    .sw-copy__eyebrow::before { content: ""; width: 22px; height: 3px; border-radius: 2px; background: var(--g-lime); flex: none; }
+    .sw-copy[data-tone="light"] .sw-copy__eyebrow { color: var(--g-blue); }
+    .sw-copy__title {
+      font-weight: 850; font-stretch: 112%; text-transform: uppercase; letter-spacing: -.012em;
+      font-size: clamp(2rem, 3.6vw, 3.15rem); line-height: 1.02; text-wrap: balance;
+    }
+    .sw-copy__title .hl { color: var(--g-blue); }
+    .sw-copy[data-tone="dark"] .sw-copy__title .hl { color: var(--g-lime); }
+    .sw-copy__body { font-size: clamp(1rem, 1.15vw, 1.08rem); line-height: 1.58; margin-top: 16px; }
+    .sw-copy__tags li {
+      font-weight: 700; font-size: .78rem; letter-spacing: .02em; color: var(--sw-ink);
+      background: color-mix(in srgb, #fff 62%, transparent); border: 1px solid color-mix(in srgb, var(--sw-ink) 16%, transparent);
+    }
+    .sw-copy[data-tone="dark"] .sw-copy__tags li { background: color-mix(in srgb, #fff 6%, transparent); border-color: color-mix(in srgb, #fff 26%, transparent); }
+    .sw-copy__tags li:last-child { background: var(--g-lime); color: #061228; border-color: var(--g-lime); }
+
+    /* extras: stats, timeline, goals */
+    .sw-copy__extra { margin-top: 20px; }
+    .g-since { display: flex; align-items: center; gap: 14px; margin: 0; color: var(--sw-ink-soft); font-size: .86rem; font-weight: 600; }
+    .g-since b { white-space: nowrap; background: var(--g-lime); color: #061228; padding: 5px 12px; border-radius: 999px; font-weight: 800; }
+    .g-stats { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 10px; }
+    .g-stat { padding: 14px 14px 12px; border-radius: 14px; background: color-mix(in srgb, #fff 70%, transparent); border: 1px solid color-mix(in srgb, var(--sw-ink) 10%, transparent); backdrop-filter: blur(8px); }
+    .sw-copy[data-tone="dark"] .g-stat { background: color-mix(in srgb, #fff 7%, transparent); border-color: color-mix(in srgb, #fff 16%, transparent); }
+    .g-stat.is-hot { background: var(--g-lime); border-color: var(--g-lime); }
+    .g-stat b { display: block; font-weight: 850; font-stretch: 110%; font-size: clamp(1.35rem, 2vw, 1.85rem); line-height: 1; color: var(--sw-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .g-stat span { display: block; margin-top: 7px; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--g-blue); }
+    .sw-copy[data-tone="dark"] .g-stat span { color: var(--g-lime); }
+    .g-stat.is-hot b, .g-stat.is-hot span { color: #061228; }
+    .g-tl { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; border-left: 2px solid color-mix(in srgb, var(--g-blue) 30%, transparent); }
+    .g-tl li { position: relative; display: grid; grid-template-columns: 4.6em minmax(0, 1fr); gap: 10px; padding: 6px 0 6px 16px; font-size: .9rem; line-height: 1.4; color: var(--sw-ink-soft); }
+    .g-tl li::before { content: ""; position: absolute; left: -6px; top: 12px; width: 10px; height: 10px; border-radius: 50%; background: var(--g-lime); box-shadow: 0 0 0 3px color-mix(in srgb, var(--g-lime) 30%, transparent); }
+    .g-tl b { color: var(--sw-ink); font-weight: 850; font-stretch: 110%; }
+    .g-tl li:last-child b { color: var(--g-blue); }
+    .g-goals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .g-goal { padding: 13px 14px; border-radius: 14px; background: color-mix(in srgb, #fff 72%, transparent); border: 1px solid color-mix(in srgb, var(--sw-ink) 10%, transparent); }
+    .g-goal i { font-style: normal; font-weight: 800; font-size: .74rem; color: var(--g-blue); }
+    .g-goal b { display: block; margin-top: 6px; font-weight: 800; font-size: .92rem; text-transform: uppercase; letter-spacing: .02em; color: var(--sw-ink); }
+    .g-goal.is-hot { background: var(--g-lime); border-color: var(--g-lime); }
+    .g-note { margin: 0; padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, #fff 70%, transparent); border: 1px solid color-mix(in srgb, var(--sw-ink) 10%, transparent); font-size: .88rem; line-height: 1.45; color: var(--sw-ink-soft); }
+    .g-note span { display: block; font-size: .72rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--g-blue); margin-bottom: 4px; }
+    .g-note b { color: var(--sw-ink); font-weight: 800; }
+
+
+    /* specificity fixes: lime highlights win over the dark-tone card/tag styling */
+    .sw-copy[data-tone] .g-stat.is-hot, .sw-copy[data-tone] .g-goal.is-hot { background: var(--g-lime); border-color: var(--g-lime); }
+    .sw-copy[data-tone] .g-stat.is-hot b, .sw-copy[data-tone] .g-stat.is-hot span, .sw-copy[data-tone] .g-goal.is-hot i { color: #061228; }
+    .sw-copy[data-tone] .sw-copy__tags li:last-child { background: var(--g-lime); color: #061228; border-color: var(--g-lime); }
+    /* a stronger scrim and a glass card so copy reads over busy scenes */
+    .sw-copylayer::before {
+      opacity: calc(.12 + .88 * var(--sw-scrim, 1));
+      width: min(66vw, 920px);
+      background: linear-gradient(90deg, var(--sw-bg) 0%, color-mix(in srgb, var(--sw-bg) 88%, transparent) 40%,
+        color-mix(in srgb, var(--sw-bg) 52%, transparent) 68%, transparent 100%);
+    }
+    .g-tl { padding: 8px 14px 8px 0; border-radius: 0 14px 14px 0; background: color-mix(in srgb, #fff 55%, transparent); backdrop-filter: blur(8px); }
+    @media (max-width: 860px) {
+      .sw-copylayer::before { width: 100%; height: 66%;
+        background: linear-gradient(0deg, var(--sw-bg) 10%, color-mix(in srgb, var(--sw-bg) 78%, transparent) 50%, transparent 100%); }
+    }
+
+    /* range rows (slide 8) */
+    .g-range { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+    .g-range li { display: grid; grid-template-columns: 7.4em minmax(0, 1fr); column-gap: 12px; align-items: baseline; padding: 11px 14px; border-radius: 14px;
+      background: color-mix(in srgb, #fff 70%, transparent); border: 1px solid color-mix(in srgb, var(--sw-ink) 10%, transparent); backdrop-filter: blur(8px); }
+    .g-range b { grid-row: span 2; font-weight: 850; font-stretch: 112%; font-size: 1.15rem; text-transform: uppercase; color: var(--sw-ink); }
+    .g-range span { font-weight: 700; font-size: .9rem; color: var(--sw-ink); }
+    .g-range em { font-style: normal; font-size: .78rem; font-weight: 600; color: var(--g-blue); }
+    .g-range li.is-hot { background: var(--g-lime); border-color: var(--g-lime); }
+    .g-range li.is-hot b, .g-range li.is-hot span, .g-range li.is-hot em { color: #061228; }
+
+    /* closing (slide 9) */
+    .g-idea { margin: 0; display: inline-block; padding: 10px 18px; border-radius: 999px; background: var(--g-lime); color: #061228;
+      font-weight: 850; font-stretch: 110%; font-size: clamp(1rem, 1.4vw, 1.2rem); text-transform: uppercase; letter-spacing: .01em; }
+    .g-sign { margin: 16px 0 0; font-weight: 700; font-size: .95rem; text-transform: uppercase; letter-spacing: .06em; color: var(--sw-ink-soft); }
+    .g-sign b { color: var(--g-lime); }
+    .sw-copy[data-tone] .sw-btn--primary { background: var(--g-lime); color: #061228; font-weight: 800; }
+    .sw-copy[data-tone] .sw-btn--ghost { color: var(--sw-ink); border-color: color-mix(in srgb, var(--sw-ink) 35%, transparent); font-weight: 700; }
+    .sw-btn { min-height: 44px; display: inline-flex; align-items: center; }
+
+    /* route rail + hint follow the scene tone */
+    .sw-route__label { background: color-mix(in srgb, var(--sw-bg) 80%, transparent); color: var(--sw-ink); }
+    .sw-hint { font-weight: 600; }
+
+    @media (max-width: 860px) {
+      .sw-copy { width: auto; }
+      .sw-copy__title { font-size: clamp(1.7rem, 7vw, 2.4rem); }
+      .sw-copy__body { font-size: .98rem; }
+      .g-stats { --cols: 2 !important; }
+      .g-tl li { grid-template-columns: 4.2em minmax(0, 1fr); font-size: .82rem; padding-block: 3px; }
+      .g-tl li:nth-child(n+3):not(:last-child) { display: none; }
+      .sw-copy__extra { margin-top: 14px; }
+      .sw-copy__tags { margin-top: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="top"></div>
+  <div id="world" data-tone="dark"></div>
+
+  <script src="scrub-engine.js"></script>
+  <script>
+  {
+    const DARK = { tone: 'dark', accent: '#c8ff3d' };
+    const LIGHT = { tone: 'light', accent: '#1f4fd8' };
+    const stat = (n, l, hot) => `<div class="g-stat${hot ? ' is-hot' : ''}"><b>${n}</b><span>${l}</span></div>`;
+
+    mountScrollWorld(document.getElementById('world'), {
+      brand: { name: 'GIANT', href: '#top' },
+      cta: { label: 'giant-bicycles.com', href: 'https://www.giant-bicycles.com' },
+      hint: 'Scroll to ride',
+      diveScroll: 1.5,
+      connScroll: 0.9,
+      crossfade: 0.1,
+      sections: [
+        { ...DARK, id: 'cover', label: 'Ride Giant', bg: '#0b1021',
+          still: 'assets/s1.webp', clip: 'assets/vid/dive1.mp4', scroll: 1.7, linger: 0.2,
+          eyebrow: 'Company profile 2026',
+          titleHtml: 'Ride life.<br>Ride <span class="hl">Giant.</span>',
+          body: 'More than five decades of engineering, manufacturing and performance — built into every ride.',
+          extra: '<p class="g-since"><b>Since 1972</b>Performance · Innovation · Engineering</p>',
+          tags: ['Road', 'Mountain', 'E-Bike'] },
+
+        { ...LIGHT, id: 'who', label: 'Who we are', bg: '#d3dae6',
+          still: 'assets/s2.webp', clip: 'assets/vid/dive2.mp4', linger: 0.3,
+          eyebrow: 'Who we are',
+          titleHtml: 'Built<br><span class="hl">to ride</span>',
+          body: 'Giant’s story began in Taiwan in 1972 with a vision to advance bicycle manufacturing through engineering, craftsmanship and innovation. In 1981 it launched its own brand, GIANT — the start of a global journey that helped shape modern cycling.',
+          extra: '<div class="g-stats">' + stat('1972', 'Founded in Taiwan') + stat('1981', 'GIANT brand launched', true) + stat('50+', 'Years of progress') + '</div>' },
+
+        { ...LIGHT, id: 'journey', label: 'Journey', bg: '#d2d9e3',
+          still: 'assets/s3.webp', clip: 'assets/vid/dive3.mp4', scroll: 1.7, linger: 0.3,
+          eyebrow: 'Our journey',
+          titleHtml: 'More than five decades <span class="hl">of progress</span>',
+          body: 'More than five decades. One continuous pursuit of a better ride.',
+          extra: '<ol class="g-tl">' +
+            '<li><b>1972</b>Giant Manufacturing Co., Ltd. is founded in Taiwan.</li>' +
+            '<li><b>1981</b>The GIANT brand is launched, opening a new chapter of global expansion.</li>' +
+            '<li><b>1980s</b>Research, engineering and advanced manufacturing capabilities expand.</li>' +
+            '<li><b>1990s</b>Compact Road Design reaches pro racing with Team ONCE, influencing modern road geometry.</li>' +
+            '<li><b>Today</b>A global ecosystem spanning manufacturing, R&amp;D, high-performance bikes, E-bikes and components.</li>' +
+            '</ol>' },
+
+        { ...DARK, id: 'numbers', label: 'In numbers', bg: '#072244',
+          still: 'assets/s4.webp', clip: 'assets/vid/dive4.mp4', linger: 0.3,
+          eyebrow: 'Giant in numbers',
+          titleHtml: 'Built on <span class="hl">global scale</span>',
+          body: 'Giant Group brings manufacturing, innovation and global brands together within one integrated cycling ecosystem.',
+          extra: '<div class="g-stats" style="--cols:2">' + stat('13,695', 'Employees') + stat('9', 'Factories') + stat('4', 'Product brands') + stat('10,000', 'Sales channels', true) + '</div>',
+          tags: ['GIANT', 'Liv', 'Momentum', 'CADEX'] },
+
+        { ...LIGHT, id: 'global', label: 'Global', bg: '#e6eaf0',
+          still: 'assets/s5.webp', clip: 'assets/vid/dive5.mp4', linger: 0.3,
+          eyebrow: 'Global presence',
+          titleHtml: 'Engineered in Taiwan. <span class="hl">Built for the world.</span>',
+          body: 'From its roots in Taiwan, Giant has grown into a global cycling organization — connecting engineering, product development and manufacturing within one powerful ecosystem.',
+          extra: '<p class="g-note"><span>Headquarters</span><b>Taichung, Taiwan</b></p>',
+          tags: ['Global manufacturing', 'Global sales network', 'Global cycling community'] },
+
+        { ...LIGHT, id: 'system', label: 'System', bg: '#d0dae4',
+          still: 'assets/s6.webp', clip: 'assets/vid/dive6.mp4', linger: 0.3,
+          eyebrow: 'Engineering',
+          titleHtml: 'Engineered <span class="hl">as a system</span>',
+          body: 'At Giant, performance is never one component. Frame, fork, cockpit, wheels, tires and suspension are developed to work together — around four fundamental goals.',
+          extra: '<div class="g-goals">' +
+            '<div class="g-goal"><i>01</i><b>Lower weight</b></div>' +
+            '<div class="g-goal"><i>02</i><b>Higher stiffness</b></div>' +
+            '<div class="g-goal"><i>03</i><b>Better aerodynamics</b></div>' +
+            '<div class="g-goal is-hot"><i>04</i><b>Greater control</b></div></div>' },
+
+        { ...LIGHT, id: 'carbon', label: 'Carbon', bg: '#e8eaee',
+          still: 'assets/s7.webp', clip: 'assets/vid/dive7.mp4', scroll: 1.6, linger: 0.3,
+          eyebrow: 'Composite engineering',
+          titleHtml: 'Carbon. <span class="hl">Engineered in-house.</span>',
+          body: 'For its highest-performance bicycles, Giant develops its own advanced composite materials and processes — balancing low weight, stiffness and ride quality.',
+          extra: '<p class="g-note"><span>Advanced SL Composite</span>Giant’s highest level of composite frame technology.</p>',
+          tags: ['Continuous Fiber Technology', 'One-Piece Mold', 'Precision Construction'] },
+
+        { ...LIGHT, id: 'range', label: 'Range', bg: '#c9d4de',
+          still: 'assets/s8.webp', clip: 'assets/vid/dive8.mp4', scroll: 1.6, linger: 0.3,
+          eyebrow: 'Performance range',
+          titleHtml: 'Road. Mountain. <span class="hl">E+.</span>',
+          body: 'From race-day roads to technical trails and electric adventures — three families of bikes, one performance philosophy.',
+          extra: '<ul class="g-range">' +
+            '<li><b>Road</b><span>TCR · Propel · Defy</span><em>Climb. Speed. Endurance.</em></li>' +
+            '<li><b>Mountain</b><span>Anthem · Trance · Reign</span><em>Maestro suspension</em></li>' +
+            '<li class="is-hot"><b>E+</b><span>SyncDrive · EnergyPak</span><em>Up to 800 W · 560 Wh</em></li>' +
+            '</ul>' },
+
+        { ...DARK, id: 'unleashed', label: 'Ride unleashed', bg: '#031534',
+          still: 'assets/s9.webp', clip: 'assets/vid/dive9.mp4', scroll: 1.8,
+          eyebrow: 'Ride unleashed',
+          titleHtml: 'Ride<br><span class="hl">unleashed.</span>',
+          body: 'Five decades of pushing design, manufacturing and engineering forward — from composite race machines to integrated E-bike systems, all built around one idea:',
+          extra: '<p class="g-idea">Make every ride better.</p><p class="g-sign">Ride life. <b>Ride Giant.</b></p>',
+          cta: { primary: { label: 'Visit giant-bicycles.com', href: 'https://www.giant-bicycles.com' },
+                 secondary: { label: 'Back to the start', href: '#top' } } },
+      ],
+      connectors: [
+        'assets/vid/conn1.mp4', 'assets/vid/conn2.mp4', 'assets/vid/conn3.mp4',
+        'assets/vid/conn4.mp4', 'assets/vid/conn5.mp4', 'assets/vid/conn6.mp4',
+        'assets/vid/conn7.mp4', 'assets/vid/conn8.mp4',
+      ],
+    });
+  }
+  </script>
+</body>
+</html>
