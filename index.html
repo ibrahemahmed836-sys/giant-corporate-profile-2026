@@ -189,7 +189,7 @@
   <div id="top"></div>
   <div id="world" data-tone="dark"></div>
 
-  <script src="scrub-engine.js?v=3"></script>
+  <script src="scrub-engine.js?v=4"></script>
   <script>
   {
     const DARK = { tone: 'dark', accent: '#c8ff3d' };
@@ -200,7 +200,9 @@
       brand: { name: 'GIANT', href: '#top' },
       cta: { label: 'giant-bicycles.com', href: 'https://www.giant-bicycles.com' },
       hint: 'Scroll to ride',
-      gateClips: 3, gateLogo: 'assets/logo-white.png', gateText: 'Preparing the ride', loadingText: 'Loading scene', parallelLoads: 2,
+      gateClips: 3, gateLogo: 'assets/logo-white.png', gateText: 'Preparing the ride', loadingText: 'Loading scene', parallelLoads: 3,
+      // video clips stream from the jsDelivr CDN mirror of this repo (pinned commit); the local copy is the fallback
+      clipBase: 'https://cdn.jsdelivr.net/gh/ibrahemahmed836-sys/giant-corporate-profile-2026@9a148bfb364a25527a19bd9a903a7b42e23025b8/',
       diveScroll: 1.5,
       connScroll: 0.9,
       crossfade: 0.1,

@@ -243,7 +243,12 @@ function mountScrollWorld(container, config) {
     s.loading = true; inFlight++;
     // Serve the lighter mobile encode on phones when one was provided.
     const url = (isMobile() && s.clipM) ? s.clipM : s.clip;
-    fetchBlob(url, s)
+    // [local] Optional CDN mirror (config.clipBase): the same files served from a fast
+    // edge network; on any failure we fall back to the page's own copy.
+    const cdnUrl = config.clipBase ? config.clipBase + url.replace(/^\.?\//, '').split('?')[0] : null;
+    (cdnUrl
+      ? fetchBlob(cdnUrl, s).catch(() => { s.bytesLoaded = 0; s.bytesTotal = 0; return fetchBlob(url, s); })
+      : fetchBlob(url, s))
       .then(blob => {
         inFlight--; pump();
         const v = document.createElement('video');
